@@ -118,19 +118,18 @@ class PCmessage():
             logger = self.PC_data.get_device_service_logger(device_id)
         return device_name, logger
 
-    # Server酱Turbo推送
+    # Server酱Turbo推送（通过官方 SDK 自动兼容 Turbo / SC3 / Max SendKey）
     def send_message_serverchan_turbo(self, device_id, title, desp=''):
         if self.PC_funcs.checkbool(self.PC_data.get_main_yaml_message_ServerChan_turbo_enabled()):
             device_name, logger = self.check_message_from(device_id)
             title, content = self.message_template_handle(device_id, device_name, title, desp)
             try:
-                data = {
-                        'title': title,
-                        'desp': content,
-                        'channel': self.PC_funcs.trans_str(self.PC_data.get_main_yaml_message_ServerChan_turbo_channel())
-                    }
                 sendkey = self.PC_data.get_main_yaml_message_ServerChan_turbo_SendKey()
-                rs = requests.post(f'https://sctapi.ftqq.com/{sendkey}.send', data=data).json()
+                channel = self.PC_funcs.trans_str(self.PC_data.get_main_yaml_message_ServerChan_turbo_channel())
+                options = {}
+                if channel and not str(sendkey).strip().startswith(('scx-', 'sctp')):
+                    options['channel'] = channel
+                rs = sc_send(sendkey, title, content, options)
                 logger.debug("Server酱Turbo推送返回:" + str(rs))
                 return rs
             except Exception as e:
@@ -138,7 +137,7 @@ class PCmessage():
                 logger.error("Server酱Turbo推送消息出错：" + rs)
                 return rs
 
-    # Server酱3推送
+    # Server酱3 / Max推送
     def send_message_serverchan3(self, device_id, title, desp=''):
         if self.PC_funcs.checkbool(self.PC_data.get_main_yaml_message_ServerChan3_enabled()):
             device_name, logger = self.check_message_from(device_id)
@@ -146,11 +145,11 @@ class PCmessage():
             try:
                 sendkey = self.PC_data.get_main_yaml_message_ServerChan3_SendKey()
                 rs = sc_send(sendkey, title, content, {"tags": "PowerControl"})
-                logger.debug("Server酱3推送返回:" + str(rs))
+                logger.debug("Server酱3/Max推送返回:" + str(rs))
                 return rs
             except Exception as e:
                 rs = str(e)
-                logger.error("Server酱3推送消息出错：" + rs)
+                logger.error("Server酱3/Max推送消息出错：" + rs)
                 return rs
 
     # Qmsg酱推送

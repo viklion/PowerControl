@@ -93,7 +93,7 @@
                 渠道：<select class="input-label" name="message_channel.channel">
                     <option value="serverchan_turbo" {% if config.message_channel.channel=='serverchan_turbo' %}selected{% endif %}>
                         Server酱Turbo</option>
-                    <option value="serverchan3" {% if config.message_channel.channel=='serverchan3' %}selected{% endif %}>Server酱3
+                    <option value="serverchan3" {% if config.message_channel.channel=='serverchan3' %}selected{% endif %}>Server酱3 / Max
                     </option>
                     <option value="qmsg" {% if config.message_channel.channel=='qmsg' %}selected{% endif %}>Qmsg
                     </option>
@@ -165,7 +165,7 @@
                 </div>
                 <hr class="dashed-hr">
                 <div class='line-container'>
-                    Server酱3： <input id="serverchan3_enabled" class="checkbox-label" type="checkbox"
+                    Server酱3 / Max： <input id="serverchan3_enabled" class="checkbox-label" type="checkbox"
                         name="message.ServerChan3.enabled" value="True" {% if
                         config['message']['ServerChan3']['enabled'] %} checked{% endif %}
                         data-target='serverchan3config'>
@@ -174,7 +174,11 @@
                 </div>
                 <div id='serverchan3config' class='hidden'>
                     SendKey： <input class="input-label" type="text" name="message.ServerChan3.SendKey"
-                        value="{{ config.message.ServerChan3.SendKey }}" placeholder="sctpXXXXXXXXX"><br>
+                        value="{{ config.message.ServerChan3.SendKey }}" placeholder="sctp... / scx-uid-token">
+                    <span class="tooltip no-select">❔︎
+                        <span class="tooltiptext">支持 Server酱3 (sctp...)、Server酱 Max (scx-uid-token，区分大小写) 与 Turbo (SCT...)，由官方 SDK 自动路由</span>
+                    </span>
+                    <br>
                 </div>
                 <hr class="dashed-hr">
                 <div class='line-container'>
