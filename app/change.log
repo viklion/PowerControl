@@ -1,3 +1,8 @@
+V4.4  2026-12-5：
+---------------------
+1、新增Server酱Max推送（升级serverchan-sdk至1.2.0，自动兼容Server酱3 / Max / Turbo的SendKey）by @easychen (589d7b2)
+
+
 V4.3  2026-10-27：
 ---------------------
 1、新增Qmsg酱v3推送渠道（支持私聊/QQ群推送，接口文档：https://qmsg.zendee.cn/docs）by @wanghr2000 (f3184c1)
