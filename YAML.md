@@ -11,9 +11,9 @@ message:
       enabled: False    #是否启用
       SendKey: YOUR SENDKEY    #Server酱turbo的key
       channel: 9    #消息通道，默认为9（微信服务号）
-    ServerChan3:     #Server酱3推送参数配置
+    ServerChan3:     #Server酱3 / Server酱Max推送参数配置
       enabled: False    #是否启用
-      SendKey: YOUR SENDKEY    #Server酱3的key
+      SendKey: YOUR SENDKEY    #支持Server酱3(sctp...) / Server酱Max(scx-uid-token，区分大小写) / Turbo(SCT...)
     Qmsg:    #qq消息推送参数配置
       enabled: False    #是否启用
       key: YOUR KEY    #Qmsg酱的key
