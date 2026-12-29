@@ -38,6 +38,9 @@ message:
         enabled: False
         token: YOUR TOKEN
         channel: wechat
+    WxPusher:
+        enabled: False
+        spt: ''
     Bark:
         enabled: False
         url: https://api.day.app

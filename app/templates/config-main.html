@@ -102,6 +102,7 @@
                     <option value="qmsgpvt" {% if config.message_channel.channel=='qmsgpvt' %}selected{% endif %}>Qmsg私有云</option>
                     <option value="gotify" {% if config.message_channel.channel=='gotify' %}selected{% endif %}>Gotify</option>
                     <option value="pushplus" {% if config.message_channel.channel=='pushplus' %}selected{% endif %}>PushPlus</option>
+                    <option value="wxpusher" {% if config.message_channel.channel=='wxpusher' %}selected{% endif %}>WxPusher</option>
                     <option value="bark" {% if config.message_channel.channel=='bark' %}selected{% endif %}>Bark</option>
                     <option value="wechat_webhook" {% if config.message_channel.channel=='wechat_webhook' %}selected{% endif %}>企业微信群机器人
                     </option>
@@ -269,6 +270,18 @@
                 </div>
                 <div id='pushplusconfig' class='hidden'>
                     Token： <input class="input-label" type="text" name="message.PushPlus.token" value="{{ config.message.PushPlus.token }}"><br>
+                </div>
+                <hr class="dashed-hr">
+                <div class='line-container'>
+                    WxPusher： <input id="wxpusher_enabled" class="checkbox-label" type="checkbox" name="message.WxPusher.enabled" value="True"
+                        {% if config.message.get('WxPusher', {}).get('enabled') %} checked{% endif %} data-target='wxpusherconfig'>
+                    <label for="wxpusher_enabled"></label>
+                </div>
+                <div id='wxpusherconfig' class='hidden'>
+                    <label for="wxpusher_spt">个人推送令牌（SPT）：</label>
+                    <input id="wxpusher_spt" class="input-label" type="password" name="message.WxPusher.spt" autocomplete="new-password"
+                        placeholder="{{ '已设置，留空保留' if config.message.get('WxPusher', {}).get('spt') else 'SPT_ 开头的个人推送令牌' }}"><br>
+                    仅推送固定状态，不使用消息模板。令牌保存在 main.yaml，关闭此渠道并保存将清除令牌。
                 </div>
                 <hr class="dashed-hr">
                 <div class='line-container'>

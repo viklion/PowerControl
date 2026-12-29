@@ -1,4 +1,5 @@
 # PCmessage.py
+import re
 import threading
 import time
 import requests
@@ -78,6 +79,7 @@ class PCmessage():
                 'wechat_webhook': self.send_message_wechat_webhook,
                 'gotify': self.send_message_gotify,
                 'pushplus': self.send_message_pushplus,
+                'wxpusher': self.send_message_wxpusher,
                 'bark': self.send_message_bark,
                 'wechat_app': self.send_message_wechat_app,
                 'webhook': self.send_message_webhook,
@@ -294,6 +296,67 @@ class PCmessage():
                 rs = str(e)
                 logger.error("PushPlus推送消息出错：" + rs)
                 return rs
+
+    @staticmethod
+    def valid_wxpusher_spt(spt):
+        return isinstance(spt, str) and re.fullmatch(r'SPT_[A-Za-z0-9_-]+', spt) is not None
+
+    # WxPusher 简易推送，只发送固定状态，不转发设备信息、指令或模板内容
+    def send_message_wxpusher(self, device_id, title, desp=''):
+        if not self.PC_funcs.checkbool(self.PC_data.get_main_yaml_message_WxPusher_enabled()):
+            return
+        _, logger = self.check_message_from(device_id)
+
+        def failed(reason):
+            logger.error("WxPusher推送失败：" + reason)
+            return {'success': False, 'message': reason}
+
+        spt = self.PC_data.get_main_yaml_message_WxPusher_spt()
+        if not self.valid_wxpusher_spt(spt):
+            return failed('请检查 WxPusher 的个人推送令牌（SPT）')
+
+        statuses = {
+            'PowerControl消息推送测试': '消息推送测试',
+            'PowerControl启动': '主程序已启动',
+            '状态更新：在线': '设备已上线',
+            '状态更新：离线': '设备已离线',
+            '状态更新：未知': '设备状态未知',
+            '已发送唤醒指令': '已发送唤醒指令',
+            '发送唤醒指令失败': '发送唤醒指令失败',
+            '已发送关机指令': '已发送关机指令',
+            '发送关机指令失败': '发送关机指令失败',
+            '重新订阅bemfa提醒': '巴法云重新订阅提醒',
+        }
+        event = title.partition('(')[0] if isinstance(title, str) else ''
+        status = statuses.get(event, '有新通知，请查看控制台')
+        if event.startswith('将于') and '分钟后执行:' in event:
+            status = '即将执行定时任务'
+
+        def accepted(result):
+            if not isinstance(result, dict):
+                return False
+            code = result.get('code')
+            return isinstance(code, int) and code == 1000 and result.get('success', True) is True
+
+        try:
+            response = requests.post(
+                'https://wxpusher.zjiecode.com/api/send/message/simple-push',
+                json={'spt': spt, 'content': 'PowerControl：' + status, 'contentType': 1},
+                timeout=10, allow_redirects=False,
+            )
+            if response.status_code != 200:
+                return failed(f'HTTP {response.status_code}')
+            result = response.json()
+        except (requests.RequestException, ValueError, RecursionError):
+            return failed('请求失败或响应格式异常')
+
+        if not accepted(result):
+            return failed('请求未获受理')
+        recipients = result.get('data')
+        if not isinstance(recipients, list) or len(recipients) != 1 or not accepted(recipients[0]):
+            return failed('未确认收件人受理结果')
+        logger.debug('WxPusher推送已受理')
+        return {'success': True, 'message': '推送已受理'}
 
     # Bark推送
     def send_message_bark(self, device_id, title, desp=''):
