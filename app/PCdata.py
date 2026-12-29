@@ -185,6 +185,12 @@ class PCdata():
     def get_main_yaml_message_PushPlus_channel(self):
         return self.get(['main','yaml', 'message', 'PushPlus', 'channel'])
 
+    def get_main_yaml_message_WxPusher_enabled(self):
+        return self.get(['main', 'yaml', 'message', 'WxPusher', 'enabled'], False)
+
+    def get_main_yaml_message_WxPusher_spt(self):
+        return self.get(['main', 'yaml', 'message', 'WxPusher', 'spt'], '')
+
     def get_main_yaml_message_Bark_enabled(self):
         return self.get(['main','yaml', 'message', 'Bark', 'enabled'])
 

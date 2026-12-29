@@ -33,6 +33,9 @@ message:
         enabled: False    #是否启用
         token: YOUR TOKEN    #PushPlus的token
         channel: wechat    #消息通道，默认为wechat（微信服务号）
+    WxPusher:    #简易推送，仅发送固定状态，不使用消息模板，不包含设备名或指令内容
+        enabled: False    #是否启用，需同时启用全局消息推送，可在主程序或设备中指定渠道 wxpusher
+        spt: ''    #个人推送令牌（SPT_ 开头），明文保存在 main.yaml，请保护配置及备份
     Bark:    #Bark消息推送参数配置
         enabled: False    #是否启用
         url: YOUR BARK URL    #服务地址，官方或自建，勿省略http(s)://

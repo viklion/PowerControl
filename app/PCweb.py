@@ -111,6 +111,16 @@ def config_main():
         device_yaml['message']['Gotify']['token'] = PC_funcs.trans_str(request.form.get('message.Gotify.token'))
         device_yaml['message']['PushPlus']['enabled'] = bool(request.form.get('message.PushPlus.enabled'))
         device_yaml['message']['PushPlus']['token'] = PC_funcs.trans_str(request.form.get('message.PushPlus.token'))
+        wxpusher = device_yaml['message'].setdefault('WxPusher', {})
+        wxpusher['enabled'] = bool(request.form.get('message.WxPusher.enabled'))
+        # 页面不回填令牌，留空保留原值，关闭渠道时清除。
+        spt = PC_funcs.trans_str(request.form.get('message.WxPusher.spt'))
+        spt = spt or wxpusher.get('spt', '')
+        if wxpusher['enabled'] and not PC_message.valid_wxpusher_spt(spt):
+            flash('配置未保存，请检查 WxPusher 的个人推送令牌（SPT）')
+            return render_template('config-main.html', VERSION=PC_funcs.get_version(), device_id=device_id,
+                                   device_name='主程序', config=device_yaml, run_time=run_time)
+        wxpusher['spt'] = spt if wxpusher['enabled'] else ''
         device_yaml['message']['Bark']['enabled'] = bool(request.form.get('message.Bark.enabled'))
         device_yaml['message']['Bark']['url'] = PC_funcs.trans_str(request.form.get('message.Bark.url'))
         device_yaml['message']['Bark']['key'] = PC_funcs.trans_str(request.form.get('message.Bark.key'))
